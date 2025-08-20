@@ -10,21 +10,15 @@ sap.ui.define([
 
         return Controller.extend("casestudy.training.casestudyg3.controller.MainPage", {
             formatter:Formatter,
-            onInit: function() {   
-            },
-            onAfterRendering: function(oEvent) {
-                let oView  = this.getView(); 
-                let oTable = oView.byId("OrderTable");
-                if (oTable) {
-                    let oBinding = oTable.getBinding("items");
-                oBinding.attachChange(function (oEvent) {
-                    var iCount = oBinding.getLength();
+            onInit: function() {  
+                var oTable = this.byId("OrderTable");
+                oTable.attachUpdateFinished(function(oEvent) {
+                    var iCount = oEvent.getParameter("total");
                     var oCount = this.byId("idOrderCount"); 
                     if (oCount) {
-                        oCount.setText("Orders(" + iCount + ")");
+                    oCount.setText("Orders(" + iCount + ")");
                     }
-                }.bind(this));
-                }   
+                }.bind(this)); 
             },
             onSearch: function () {
                 var oModel = new JSONModel("../model/Orders.json");
@@ -41,7 +35,7 @@ sap.ui.define([
                         aFilters.push(new Filter("OrderID", FilterOperator.EQ, sOrderValue));
                     }
                     let sCDate = oView.byId("idInpCreDate");
-                    let sDateValue = sCDate.getValue();
+                    let sDateValue = sCDate.getDateValue();
                     if (sDateValue) {
                         aFilters.push(new Filter("CreationDate", FilterOperator.EQ, sDateValue));
                     } 
@@ -53,9 +47,8 @@ sap.ui.define([
                             }
                     }   
                     if (aFilters) {
-                        oBinding.filter(aFilters);                        
+                        oBinding.filter(aFilters);              
                     }
-
                 }
 		    },
             onClear: function () {
